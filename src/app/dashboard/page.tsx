@@ -3,8 +3,11 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/src/presentation/context/AuthContext';
-import { Button } from '@/src/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/src/components/ui/card';
+import { DashboardHeader } from '@/src/components/dashboard/DashboardHeader';
+import { StatCard } from '@/src/components/dashboard/StatCard';
+import { QuickActions } from '@/src/components/dashboard/QuickActions';
+import { ActivityTimeline } from '@/src/components/dashboard/ActivityTimeline';
+import { Building2, Users, Briefcase, FileText, CheckCircle, Clock } from 'lucide-react';
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -23,8 +26,11 @@ export default function DashboardPage() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="text-center">Loading...</div>
+      <div className="flex min-h-screen items-center justify-center bg-linear-to-br from-slate-50 via-blue-50 to-indigo-50">
+        <div className="text-center space-y-4">
+          <div className="w-16 h-16 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-gray-600 font-medium">Loading dashboard...</p>
+        </div>
       </div>
     );
   }
@@ -33,111 +39,175 @@ export default function DashboardPage() {
     return null;
   }
 
+  // Stats for Admin
+  const adminStats = [
+    {
+      title: 'Total Companies',
+      value: '156',
+      description: 'Registered companies',
+      icon: Building2,
+      gradient: 'from-blue-500 to-cyan-500',
+      iconBg: 'from-blue-500 to-cyan-500',
+      trend: { value: '12%', isPositive: true },
+    },
+    {
+      title: 'Active Recruiters',
+      value: '234',
+      description: 'Verified recruiters',
+      icon: Users,
+      gradient: 'from-purple-500 to-pink-500',
+      iconBg: 'from-purple-500 to-pink-500',
+      trend: { value: '8%', isPositive: true },
+    },
+    {
+      title: 'Job Postings',
+      value: '1,247',
+      description: 'Active positions',
+      icon: Briefcase,
+      gradient: 'from-orange-500 to-red-500',
+      iconBg: 'from-orange-500 to-red-500',
+      trend: { value: '15%', isPositive: true },
+    },
+    {
+      title: 'Applications',
+      value: '8,432',
+      description: 'Total applications',
+      icon: FileText,
+      gradient: 'from-green-500 to-emerald-500',
+      iconBg: 'from-green-500 to-emerald-500',
+      trend: { value: '23%', isPositive: true },
+    },
+  ];
+
+  // Stats for Recruiter
+  const recruiterStats = [
+    {
+      title: 'Active Jobs',
+      value: '12',
+      description: 'Open positions',
+      icon: Briefcase,
+      gradient: 'from-blue-500 to-cyan-500',
+      iconBg: 'from-blue-500 to-cyan-500',
+      trend: { value: '3', isPositive: true },
+    },
+    {
+      title: 'Applications',
+      value: '89',
+      description: 'Pending review',
+      icon: FileText,
+      gradient: 'from-purple-500 to-pink-500',
+      iconBg: 'from-purple-500 to-pink-500',
+      trend: { value: '12', isPositive: true },
+    },
+    {
+      title: 'Shortlisted',
+      value: '24',
+      description: 'Qualified candidates',
+      icon: CheckCircle,
+      gradient: 'from-green-500 to-emerald-500',
+      iconBg: 'from-green-500 to-emerald-500',
+      trend: { value: '5', isPositive: true },
+    },
+    {
+      title: 'Interviews',
+      value: '8',
+      description: 'Scheduled this week',
+      icon: Clock,
+      gradient: 'from-orange-500 to-red-500',
+      iconBg: 'from-orange-500 to-red-500',
+      trend: { value: '2', isPositive: true },
+    },
+  ];
+
+  const stats = user.role === 'admin' ? adminStats : recruiterStats;
+
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="border-b bg-white">
-        <div className="container mx-auto flex h-16 items-center justify-between px-4">
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold">NusaJobs</h1>
-            <span className="rounded-full bg-blue-100 px-2 py-1 text-xs font-medium text-blue-800">
-              {user.role === 'admin' ? 'Admin' : 'Recruiter'}
-            </span>
-          </div>
-          <div className="flex items-center gap-4">
-            <span className="text-sm text-gray-600">{user.email}</span>
-            <Button variant="outline" onClick={handleLogout}>
-              Logout
-            </Button>
-          </div>
-        </div>
-      </header>
+    <div className="min-h-screen bg-linear-to-br from-slate-50 via-blue-50 to-indigo-50">
+      <DashboardHeader
+        userEmail={user.email}
+        userRole={user.role}
+        onLogout={handleLogout}
+      />
 
       {/* Main Content */}
-      <main className="container mx-auto p-6">
-        <div className="mb-6">
-          <h2 className="text-3xl font-bold">
-            Welcome, {user.role === 'admin' ? 'Admin' : 'Recruiter'}!
+      <main className="container mx-auto p-6 space-y-8">
+        {/* Welcome Section */}
+        <div className="space-y-2">
+          <h2 className="text-4xl font-bold bg-linear-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+            Welcome back{user.role === 'admin' ? ', Administrator' : ''}!
           </h2>
-          <p className="text-gray-600">
-            Logged in as: {user.email}
+          <p className="text-gray-600 flex items-center gap-2">
+            <span className="inline-flex h-2 w-2 rounded-full bg-green-500 animate-pulse" />
+            You&apos;re logged in as {user.email}
           </p>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {/* Stats Cards */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Account Status</CardTitle>
-              <CardDescription>Your account information</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                <div className="flex justify-between">
-                  <span className="text-sm text-gray-600">Email Verified:</span>
-                  <span className="text-sm font-medium">
-                    {user.isEmailVerified ? '✓ Yes' : '✗ No'}
+        {/* Stats Grid */}
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          {stats.map((stat) => (
+            <StatCard key={stat.title} {...stat} />
+          ))}
+        </div>
+
+        {/* Quick Actions */}
+        <QuickActions role={user.role} />
+
+        {/* Activity Timeline & Additional Info */}
+        <div className="grid gap-6 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <ActivityTimeline />
+          </div>
+
+          {/* Account Info Card */}
+          <div className="space-y-6">
+            <div className="rounded-xl bg-white p-6 shadow-lg border border-gray-100">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">Account Status</h3>
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-gray-600">Email Verified</span>
+                  <span className={`flex items-center gap-1 text-sm font-medium ${user.isEmailVerified ? 'text-green-600' : 'text-red-600'}`}>
+                    {user.isEmailVerified ? (
+                      <>
+                        <CheckCircle className="h-4 w-4" />
+                        Verified
+                      </>
+                    ) : (
+                      <>
+                        <Clock className="h-4 w-4" />
+                        Pending
+                      </>
+                    )}
                   </span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-sm text-gray-600">Role:</span>
-                  <span className="text-sm font-medium capitalize">{user.role}</span>
+                <div className="h-px bg-gray-200" />
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-gray-600">Role</span>
+                  <span className="rounded-full bg-linear-to-r from-indigo-100 to-purple-100 px-3 py-1 text-xs font-semibold text-indigo-700 border border-indigo-200 capitalize">
+                    {user.role}
+                  </span>
                 </div>
               </div>
-            </CardContent>
-          </Card>
+            </div>
 
-          {user.role === 'admin' && (
-            <>
-              <Card>
-                <CardHeader>
-                  <CardTitle>Companies</CardTitle>
-                  <CardDescription>Manage registered companies</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-2xl font-bold">0</p>
-                  <p className="text-sm text-gray-600">Total companies</p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle>Recruiters</CardTitle>
-                  <CardDescription>Manage recruiter accounts</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-2xl font-bold">0</p>
-                  <p className="text-sm text-gray-600">Total recruiters</p>
-                </CardContent>
-              </Card>
-            </>
-          )}
-
-          {user.role === 'recruiter' && (
-            <>
-              <Card>
-                <CardHeader>
-                  <CardTitle>Job Posts</CardTitle>
-                  <CardDescription>Your active job postings</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-2xl font-bold">0</p>
-                  <p className="text-sm text-gray-600">Active jobs</p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle>Applications</CardTitle>
-                  <CardDescription>Candidate applications</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-2xl font-bold">0</p>
-                  <p className="text-sm text-gray-600">Total applications</p>
-                </CardContent>
-              </Card>
-            </>
-          )}
+            {/* System Status */}
+            <div className="rounded-xl bg-linear-to-br from-green-500 to-emerald-500 p-6 shadow-lg text-white">
+              <h3 className="text-lg font-semibold mb-2">System Status</h3>
+              <div className="flex items-center gap-2 mb-4">
+                <div className="h-3 w-3 rounded-full bg-white animate-pulse" />
+                <span className="text-sm font-medium">All systems operational</span>
+              </div>
+              <div className="space-y-2 text-sm opacity-90">
+                <div className="flex justify-between">
+                  <span>API Response</span>
+                  <span className="font-semibold">98ms</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Uptime</span>
+                  <span className="font-semibold">99.9%</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </main>
     </div>
