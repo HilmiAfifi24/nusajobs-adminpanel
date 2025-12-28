@@ -1,9 +1,5 @@
 'use client';
 
-/**
- * Presentation: Auth Context
- * Provides authentication state management across the application
- */
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User } from '@/src/core/domain/entities/User';
 import { container } from '@/src/infrastructure/di/container';

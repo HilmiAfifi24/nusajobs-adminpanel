@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { Users, Building2, Briefcase, FileText, TrendingUp, UserCheck } from 'lucide-react';
 
 interface QuickAction {
@@ -15,6 +16,7 @@ interface QuickActionsProps {
 }
 
 export function QuickActions({ role }: QuickActionsProps) {
+  const router = useRouter();
   const adminActions: QuickAction[] = [
     {
       title: 'Manage Companies',
@@ -79,6 +81,10 @@ export function QuickActions({ role }: QuickActionsProps) {
 
   const actions = role === 'admin' ? adminActions : recruiterActions;
 
+  const handleActionClick = (href: string) => {
+    router.push(href);
+  };
+
   return (
     <div className="space-y-4">
       <h3 className="text-lg font-semibold text-gray-900">Quick Actions</h3>
@@ -86,6 +92,7 @@ export function QuickActions({ role }: QuickActionsProps) {
         {actions.map((action) => (
           <button
             key={action.title}
+            onClick={() => handleActionClick(action.href)}
             className="group relative overflow-hidden rounded-xl bg-white p-6 text-left shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-1 border border-gray-100"
           >
             {/* Background Gradient on Hover */}

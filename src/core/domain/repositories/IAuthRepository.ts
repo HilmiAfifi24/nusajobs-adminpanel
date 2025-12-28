@@ -1,7 +1,3 @@
-/**
- * Domain: Auth Repository Interface
- * Defines contract for authentication operations
- */
 import { User } from '../entities/User';
 
 export interface LoginDTO {

@@ -1,7 +1,3 @@
-/**
- * Infrastructure: Axios HTTP Client Configuration
- * Configured HTTP client for API calls
- */
 import axios, { AxiosInstance } from 'axios';
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api';
@@ -68,6 +64,10 @@ class AxiosClient {
 
   public put<T>(url: string, data?: any, config?: any) {
     return this.client.put<T>(url, data, config);
+  }
+
+  public patch<T>(url: string, data?: any, config?: any) {
+    return this.client.patch<T>(url, data, config);
   }
 
   public delete<T>(url: string, config?: any) {
