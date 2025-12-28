@@ -3,4 +3,5 @@ export interface User {
   email: string;
   isEmailVerified: boolean;
   role: 'admin' | 'recruiter';
+  company_id?: string;
 }

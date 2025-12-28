@@ -14,10 +14,10 @@ interface EditCompanyModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: () => void;
-  companyId: string;
+  companyId?: string; // Optional since we use /me endpoint
 }
 
-export function EditCompanyModal({ isOpen, onClose, onSuccess, companyId }: EditCompanyModalProps) {
+export function EditCompanyModal({ isOpen, onClose, onSuccess }: EditCompanyModalProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,34 +35,35 @@ export function EditCompanyModal({ isOpen, onClose, onSuccess, companyId }: Edit
   const fetchCompanyDetails = useCallback(async () => {
     setIsFetching(true);
     try {
-      const repository = container.companyManagementRepository;
-      const company = await repository.getCompanyById(companyId);
+      const company = await container.getMyCompanyUseCase.execute();
       
-      setFormData({
-        name: company.name,
-        description: company.description || '',
-        industry: company.industry,
-        location_city: company.location_city || '',
-        location_country: company.location_country || '',
-        website_url: company.website_url || '',
-        logo: undefined,
-      });
-      
-      if (company.logo_url) {
-        setLogoPreview(company.logo_url);
+      if (company) {
+        setFormData({
+          name: company.name,
+          description: company.description || '',
+          industry: company.industry,
+          location_city: company.location_city || '',
+          location_country: company.location_country || '',
+          website_url: company.website_url || '',
+          logo: undefined,
+        });
+        
+        if (company.logo_url) {
+          setLogoPreview(company.logo_url);
+        }
       }
     } catch (err: any) {
       setError(err.message || 'Failed to fetch company details');
     } finally {
       setIsFetching(false);
     }
-  }, [companyId]);
+  }, []);
 
   useEffect(() => {
-    if (isOpen && companyId) {
+    if (isOpen) {
       fetchCompanyDetails();
     }
-  }, [isOpen, companyId, fetchCompanyDetails]);
+  }, [isOpen, fetchCompanyDetails]);
 
   const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -87,8 +88,15 @@ export function EditCompanyModal({ isOpen, onClose, onSuccess, companyId }: Edit
     setError(null);
 
     try {
-      const repository = container.companyManagementRepository;
-      await repository.updateCompany(companyId, formData);
+      await container.updateCompanyUseCase.execute({
+        name: formData.name || undefined,
+        description: formData.description || undefined,
+        industry: formData.industry || undefined,
+        location_city: formData.location_city || undefined,
+        location_country: formData.location_country || undefined,
+        website_url: formData.website_url || undefined,
+        logo: formData.logo,
+      });
       
       onSuccess();
       onClose();
@@ -137,6 +145,7 @@ export function EditCompanyModal({ isOpen, onClose, onSuccess, companyId }: Edit
                       alt="Logo preview"
                       width={96}
                       height={96}
+                      unoptimized
                       className="object-cover rounded-lg border-2 border-gray-200"
                     />
                     <button

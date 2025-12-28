@@ -198,13 +198,23 @@ export function RecruiterTable({ recruiters, isLoading, onRefresh }: RecruiterTa
                 </div>
               </TableCell>
               <TableCell>
-                <Badge 
-                  variant="outline" 
-                  className="bg-linear-to-r from-green-50 to-emerald-50 text-green-700 border-green-200 font-medium px-3 py-1 shadow-sm"
-                >
-                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-green-500 mr-2 animate-pulse" />
-                  Active
-                </Badge>
+                {recruiter.isActive ? (
+                  <Badge 
+                    variant="outline" 
+                    className="bg-linear-to-r from-green-50 to-emerald-50 text-green-700 border-green-200 font-medium px-3 py-1 shadow-sm"
+                  >
+                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-green-500 mr-2 animate-pulse" />
+                    Active
+                  </Badge>
+                ) : (
+                  <Badge 
+                    variant="outline" 
+                    className="bg-linear-to-r from-red-50 to-rose-50 text-red-700 border-red-200 font-medium px-3 py-1 shadow-sm"
+                  >
+                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-red-500 mr-2" />
+                    Inactive
+                  </Badge>
+                )}
               </TableCell>
               <TableCell className="text-right">
                 <DropdownMenu>
@@ -226,18 +236,22 @@ export function RecruiterTable({ recruiters, isLoading, onRefresh }: RecruiterTa
                       <Shield className="h-4 w-4 mr-2" />
                       Edit Permissions
                     </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem 
-                      className="text-red-600 cursor-pointer focus:text-red-600"
-                      onClick={() => handleDeactivate(recruiter)}
-                    >
-                      <span className="flex items-center">
-                        <svg className="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                        </svg>
-                        Deactivate
-                      </span>
-                    </DropdownMenuItem>
+                    {recruiter.isActive && (
+                      <>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem 
+                          className="text-red-600 cursor-pointer focus:text-red-600"
+                          onClick={() => handleDeactivate(recruiter)}
+                        >
+                          <span className="flex items-center">
+                            <svg className="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                            </svg>
+                            Deactivate
+                          </span>
+                        </DropdownMenuItem>
+                      </>
+                    )}
                   </DropdownMenuContent>
                 </DropdownMenu>
               </TableCell>

@@ -5,6 +5,7 @@ export interface Recruiter {
   email: string;
   companyId: string;
   companyName: string;
+  isActive: boolean;
 }
 
 // Pagination metadata

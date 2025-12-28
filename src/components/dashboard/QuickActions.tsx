@@ -54,7 +54,7 @@ export function QuickActions({ role }: QuickActionsProps) {
       description: 'Create a new job posting',
       icon: Briefcase,
       gradient: 'from-blue-500 to-cyan-500',
-      href: '/dashboard/jobs/new',
+      href: '/dashboard/jobs',
     },
     {
       title: 'View Applications',

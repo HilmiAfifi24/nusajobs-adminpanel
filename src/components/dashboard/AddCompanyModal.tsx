@@ -53,8 +53,15 @@ export function AddCompanyModal({ isOpen, onClose, onSuccess }: AddCompanyModalP
     setError(null);
 
     try {
-      const repository = container.companyManagementRepository;
-      await repository.createCompany(formData);
+      await container.createCompanyUseCase.execute({
+        name: formData.name,
+        description: formData.description || undefined,
+        industry: formData.industry,
+        location_city: formData.location_city || undefined,
+        location_country: formData.location_country || undefined,
+        website_url: formData.website_url || undefined,
+        logo: formData.logo,
+      });
       
       // Reset form
       setFormData({
@@ -108,6 +115,7 @@ export function AddCompanyModal({ isOpen, onClose, onSuccess }: AddCompanyModalP
                     alt="Logo preview"
                     width={96}
                     height={96}
+                    unoptimized
                     className="object-cover rounded-lg border-2 border-gray-200"
                   />
                   <button
