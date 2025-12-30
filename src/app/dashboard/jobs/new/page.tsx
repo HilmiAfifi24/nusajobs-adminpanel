@@ -40,13 +40,18 @@ export default function NewJobPage() {
     resolver: zodResolver(createJobSchema) as any,
     defaultValues: {
       title: '',
+      job_field: 'IT & Technology',
+      job_type: 'full_time',
       description: '',
+      location: '',
       top_k: 5,
       status: 'open',
     },
   });
 
   const status = watch('status');
+  const jobField = watch('job_field');
+  const jobType = watch('job_type');
   const descriptionValue = watch('description');
 
   const onSubmit = async (data: CreateJobFormData) => {
@@ -143,6 +148,105 @@ export default function NewJobPage() {
                 {errors.title && (
                   <p className="text-sm text-red-500 flex items-center gap-1">
                     <span className="font-medium">⚠</span> {errors.title.message}
+                  </p>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Job Field */}
+                <div className="space-y-2">
+                  <Label htmlFor="job_field" className="text-base font-semibold flex items-center gap-2">
+                    Job Field
+                    <span className="text-red-500">*</span>
+                  </Label>
+                  <Select
+                    value={jobField}
+                    onValueChange={(value) => setValue('job_field', value as any)}
+                    disabled={isSubmitting}
+                  >
+                    <SelectTrigger className="h-12 text-base bg-white border-2 border-gray-200 hover:border-gray-300 focus:border-blue-500">
+                      <SelectValue placeholder="Select job field" />
+                    </SelectTrigger>
+                    <SelectContent className="max-h-96 bg-white z-50">
+                      <SelectItem value="Admin & HR">Admin & HR</SelectItem>
+                      <SelectItem value="Marketing & Sales">Marketing & Sales</SelectItem>
+                      <SelectItem value="Operations & Logistics">Operations & Logistics</SelectItem>
+                      <SelectItem value="Finance & Accounting">Finance & Accounting</SelectItem>
+                      <SelectItem value="IT & Technology">IT & Technology</SelectItem>
+                      <SelectItem value="Design & Creative">Design & Creative</SelectItem>
+                      <SelectItem value="Media & Communications">Media & Communications</SelectItem>
+                      <SelectItem value="Engineering">Engineering</SelectItem>
+                      <SelectItem value="Healthcare">Healthcare</SelectItem>
+                      <SelectItem value="Education & Training">Education & Training</SelectItem>
+                      <SelectItem value="Retail & Customer Service">Retail & Customer Service</SelectItem>
+                      <SelectItem value="Legal">Legal</SelectItem>
+                      <SelectItem value="Government & NGO">Government & NGO</SelectItem>
+                      <SelectItem value="Manufacturing & Industrial">Manufacturing & Industrial</SelectItem>
+                      <SelectItem value="Real Estate & Construction">Real Estate & Construction</SelectItem>
+                      <SelectItem value="Transportation & Aviation">Transportation & Aviation</SelectItem>
+                      <SelectItem value="Food & Hospitality (F&B)">Food & Hospitality (F&B)</SelectItem>
+                      <SelectItem value="Research & Science">Research & Science</SelectItem>
+                      <SelectItem value="Environment & Energy">Environment & Energy</SelectItem>
+                      <SelectItem value="Insurance & Digital Finance">Insurance & Digital Finance</SelectItem>
+                      <SelectItem value="Security & Safety (HSE/K3)">Security & Safety (HSE/K3)</SelectItem>
+                      <SelectItem value="Agriculture & Marine">Agriculture & Marine</SelectItem>
+                      <SelectItem value="Arts, Culture & Entertainment">Arts, Culture & Entertainment</SelectItem>
+                      <SelectItem value="Psychology & Counseling">Psychology & Counseling</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {errors.job_field && (
+                    <p className="text-sm text-red-500 flex items-center gap-1">
+                      <span className="font-medium">⚠</span> {errors.job_field.message}
+                    </p>
+                  )}
+                </div>
+
+                {/* Job Type */}
+                <div className="space-y-2">
+                  <Label htmlFor="job_type" className="text-base font-semibold flex items-center gap-2">
+                    Job Type
+                    <span className="text-red-500">*</span>
+                  </Label>
+                  <Select
+                    value={jobType}
+                    onValueChange={(value) => setValue('job_type', value as any)}
+                    disabled={isSubmitting}
+                  >
+                    <SelectTrigger className="h-12 text-base bg-white border-2 border-gray-200 hover:border-gray-300 focus:border-blue-500">
+                      <SelectValue placeholder="Select job type" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-white z-50">
+                      <SelectItem value="internship">Internship</SelectItem>
+                      <SelectItem value="full_time">Full Time</SelectItem>
+                      <SelectItem value="part_time">Part Time</SelectItem>
+                      <SelectItem value="contract">Contract</SelectItem>
+                      <SelectItem value="freelance">Freelance</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {errors.job_type && (
+                    <p className="text-sm text-red-500 flex items-center gap-1">
+                      <span className="font-medium">⚠</span> {errors.job_type.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Location */}
+              <div className="space-y-2">
+                <Label htmlFor="location" className="text-base font-semibold flex items-center gap-2">
+                  Location
+                  <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  id="location"
+                  placeholder="e.g., Jakarta, Indonesia"
+                  {...register('location')}
+                  className={`h-12 text-base ${errors.location ? 'border-red-500 focus-visible:ring-red-500' : ''}`}
+                  disabled={isSubmitting}
+                />
+                {errors.location && (
+                  <p className="text-sm text-red-500 flex items-center gap-1">
+                    <span className="font-medium">⚠</span> {errors.location.message}
                   </p>
                 )}
               </div>

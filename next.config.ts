@@ -5,8 +5,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 's3.filebase.com',
-        pathname: '/nusajobs/**',
+        hostname: 'gradual-chocolate-cephalopod.myfilebase.com',
+        pathname: '/ipfs/**',
       },
     ],
   },

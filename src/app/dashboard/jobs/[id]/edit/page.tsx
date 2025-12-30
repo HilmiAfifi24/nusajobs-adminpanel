@@ -23,9 +23,41 @@ import {
 import { ArrowLeft, Briefcase, Save, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 
+const jobFieldEnum = [
+  "Admin & HR",
+  "Marketing & Sales",
+  "Operations & Logistics",
+  "Finance & Accounting",
+  "IT & Technology",
+  "Design & Creative",
+  "Media & Communications",
+  "Engineering",
+  "Healthcare",
+  "Education & Training",
+  "Retail & Customer Service",
+  "Legal",
+  "Government & NGO",
+  "Manufacturing & Industrial",
+  "Real Estate & Construction",
+  "Transportation & Aviation",
+  "Food & Hospitality (F&B)",
+  "Research & Science",
+  "Environment & Energy",
+  "Insurance & Digital Finance",
+  "Security & Safety (HSE/K3)",
+  "Agriculture & Marine",
+  "Arts, Culture & Entertainment",
+  "Psychology & Counseling"
+] as const;
+
+const jobTypeEnum = ["internship", "full_time", "part_time", "contract", "freelance"] as const;
+
 const jobSchema = z.object({
   title: z.string().min(3, 'Title must be at least 3 characters'),
+  job_field: z.enum(jobFieldEnum),
+  job_type: z.enum(jobTypeEnum),
   description: z.string().min(10, 'Description must be at least 10 characters'),
+  location: z.string().min(2, 'Location must be at least 2 characters'),
   top_k: z.number().min(1, 'Must be at least 1').max(100, 'Cannot exceed 100'),
   status: z.enum(['open', 'closed']),
 });
@@ -59,13 +91,18 @@ export default function EditJobPage() {
     resolver: zodResolver(jobSchema),
     defaultValues: {
       title: '',
+      job_field: undefined,
+      job_type: undefined,
       description: '',
+      location: '',
       top_k: 5,
       status: 'open',
     },
   });
 
   const statusValue = watch('status');
+  const jobFieldValue = watch('job_field');
+  const jobTypeValue = watch('job_type');
 
   useEffect(() => {
     if (jobId) {
@@ -80,7 +117,10 @@ export default function EditJobPage() {
       const job = await container.getJobByIdUseCase.execute(jobId);
       
       setValue('title', job.title);
+      setValue('job_field', job.job_field as any);
+      setValue('job_type', job.job_type as any);
       setValue('description', job.description);
+      setValue('location', job.location);
       setValue('top_k', job.top_k);
       setValue('status', job.status as 'open' | 'closed');
     } catch (error: any) {
@@ -104,7 +144,7 @@ export default function EditJobPage() {
       toast.error(error.message || 'Failed to update job');
     } finally {
       setIsSubmitting(false);
-    }
+    } 
   };
 
   if (isLoadingJob) {
@@ -180,6 +220,96 @@ export default function EditJobPage() {
                   />
                   {errors.title && (
                     <p className="text-sm text-red-600 font-medium">{errors.title.message}</p>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Job Field */}
+                  <div className="space-y-2">
+                    <Label htmlFor="job_field" className="text-base font-semibold text-gray-700">
+                      Job Field <span className="text-red-500">*</span>
+                    </Label>
+                    <Select
+                      value={jobFieldValue}
+                      onValueChange={(value) => setValue('job_field', value as any)}
+                      disabled={isSubmitting}
+                    >
+                      <SelectTrigger className="h-12 text-base border-2 bg-white hover:border-blue-400 focus:border-blue-500">
+                        <SelectValue placeholder="Select job field" />
+                      </SelectTrigger>
+                      <SelectContent className="max-h-96 bg-white z-50">
+                        <SelectItem value="Admin & HR">Admin & HR</SelectItem>
+                        <SelectItem value="Marketing & Sales">Marketing & Sales</SelectItem>
+                        <SelectItem value="Operations & Logistics">Operations & Logistics</SelectItem>
+                        <SelectItem value="Finance & Accounting">Finance & Accounting</SelectItem>
+                        <SelectItem value="IT & Technology">IT & Technology</SelectItem>
+                        <SelectItem value="Design & Creative">Design & Creative</SelectItem>
+                        <SelectItem value="Media & Communications">Media & Communications</SelectItem>
+                        <SelectItem value="Engineering">Engineering</SelectItem>
+                        <SelectItem value="Healthcare">Healthcare</SelectItem>
+                        <SelectItem value="Education & Training">Education & Training</SelectItem>
+                        <SelectItem value="Retail & Customer Service">Retail & Customer Service</SelectItem>
+                        <SelectItem value="Legal">Legal</SelectItem>
+                        <SelectItem value="Government & NGO">Government & NGO</SelectItem>
+                        <SelectItem value="Manufacturing & Industrial">Manufacturing & Industrial</SelectItem>
+                        <SelectItem value="Real Estate & Construction">Real Estate & Construction</SelectItem>
+                        <SelectItem value="Transportation & Aviation">Transportation & Aviation</SelectItem>
+                        <SelectItem value="Food & Hospitality (F&B)">Food & Hospitality (F&B)</SelectItem>
+                        <SelectItem value="Research & Science">Research & Science</SelectItem>
+                        <SelectItem value="Environment & Energy">Environment & Energy</SelectItem>
+                        <SelectItem value="Insurance & Digital Finance">Insurance & Digital Finance</SelectItem>
+                        <SelectItem value="Security & Safety (HSE/K3)">Security & Safety (HSE/K3)</SelectItem>
+                        <SelectItem value="Agriculture & Marine">Agriculture & Marine</SelectItem>
+                        <SelectItem value="Arts, Culture & Entertainment">Arts, Culture & Entertainment</SelectItem>
+                        <SelectItem value="Psychology & Counseling">Psychology & Counseling</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    {errors.job_field && (
+                      <p className="text-sm text-red-600 font-medium">{errors.job_field.message}</p>
+                    )}
+                  </div>
+
+                  {/* Job Type */}
+                  <div className="space-y-2">
+                    <Label htmlFor="job_type" className="text-base font-semibold text-gray-700">
+                      Job Type <span className="text-red-500">*</span>
+                    </Label>
+                    <Select
+                      value={jobTypeValue}
+                      onValueChange={(value) => setValue('job_type', value as any)}
+                      disabled={isSubmitting}
+                    >
+                      <SelectTrigger className="h-12 text-base border-2 bg-white hover:border-blue-400 focus:border-blue-500">
+                        <SelectValue placeholder="Select job type" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-white z-50">
+                        <SelectItem value="internship">Internship</SelectItem>
+                        <SelectItem value="full_time">Full Time</SelectItem>
+                        <SelectItem value="part_time">Part Time</SelectItem>
+                        <SelectItem value="contract">Contract</SelectItem>
+                        <SelectItem value="freelance">Freelance</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    {errors.job_type && (
+                      <p className="text-sm text-red-600 font-medium">{errors.job_type.message}</p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Location */}
+                <div className="space-y-2">
+                  <Label htmlFor="location" className="text-base font-semibold text-gray-700">
+                    Location <span className="text-red-500">*</span>
+                  </Label>
+                  <Input
+                    id="location"
+                    {...register('location')}
+                    placeholder="e.g., Jakarta, Indonesia"
+                    className="h-12 text-base border-2 focus:border-blue-500 transition-colors"
+                    disabled={isSubmitting}
+                  />
+                  {errors.location && (
+                    <p className="text-sm text-red-600 font-medium">{errors.location.message}</p>
                   )}
                 </div>
 

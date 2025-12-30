@@ -36,10 +36,14 @@ export class JobRepository implements IJobRepository {
   async getJobsByCompany(companyId: string, skip: number = 0, limit: number = 10): Promise<Job[]> {
     const client = this.createPythonClient();
     try {
-      console.log(`Fetching jobs from: ${this.baseUrl}/jobs/?company_id=${companyId}`);
-      const response = await client.get<Job[]>('/jobs/', {
-        params: { company_id: companyId, skip, limit }
-      });
+      // Build params - only include company_id if provided
+      const params: Record<string, any> = { skip, limit };
+      if (companyId && companyId.trim() !== '') {
+        params.company_id = companyId;
+      }
+      
+      console.log(`Fetching jobs from: ${this.baseUrl}/jobs/`, params);
+      const response = await client.get<Job[]>('/jobs/', { params });
       return response.data;
     } catch (error: any) {
       console.error('JobRepository.getJobsByCompany error:', error.response?.data || error.message);

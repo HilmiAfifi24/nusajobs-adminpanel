@@ -6,7 +6,7 @@ import { container } from '@/src/infrastructure/di/container';
 import { Job } from '@/src/core/domain/entities/Job';
 import { useAuth } from '@/src/presentation/context/AuthContext';
 import { getCompanyIdFromStorage } from '@/src/lib/userUtils';
-import { fetchRecruiterCompanyId } from '@/src/lib/companyService';
+import { fetchRecruiterCompanyId, getUserIdFromToken } from '@/src/lib/companyService';
 import { Button } from '@/src/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/src/components/ui/card';
 import { Badge } from '@/src/components/ui/badge';
@@ -69,7 +69,7 @@ export default function JobsPage() {
       let companyId = getCompanyIdFromStorage();
 
       // If not in localStorage, try to fetch from backend
-      if (!companyId && user.role === 'recruiter') {
+      if (!companyId) {
         console.log('Company ID not found in storage, fetching from backend...');
         companyId = await fetchRecruiterCompanyId();
         
@@ -85,9 +85,41 @@ export default function JobsPage() {
         }
       }
 
+      // If still no company_id, fetch all jobs and find the ones belonging to this recruiter
       if (!companyId) {
-        console.error('No company_id found for user:', user);
-        toast.error('Company information not found. Please contact support.');
+        console.log('Trying to fetch jobs and filter by recruiter_id...');
+        const userId = getUserIdFromToken();
+        console.log('Current user ID from token:', userId);
+        
+        const allJobs = await container.getJobsUseCase.execute('', 0, 100);
+        
+        if (allJobs.length > 0 && userId) {
+          // Filter jobs by recruiter_id (which matches userId)
+          const myJobs = allJobs.filter(job => job.recruiter_id === userId);
+          console.log('Jobs belonging to this recruiter:', myJobs.length);
+          
+          if (myJobs.length > 0) {
+            // Get company_id from first of my jobs
+            companyId = myJobs[0].company_id;
+            console.log('Got company_id from my job:', companyId);
+            
+            // Save to localStorage
+            const userStr = localStorage.getItem('user');
+            if (userStr && companyId) {
+              const userData = JSON.parse(userStr);
+              userData.company_id = companyId;
+              localStorage.setItem('user', JSON.stringify(userData));
+            }
+            
+            setJobs(myJobs);
+            setIsLoading(false);
+            return;
+          }
+        }
+        
+        // No jobs exist yet for this recruiter - this is OK for new recruiters
+        console.log('No jobs found for this recruiter');
+        setJobs([]);
         setIsLoading(false);
         return;
       }
