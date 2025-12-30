@@ -1,6 +1,6 @@
 'use client';
 
-import { Bell, LogOut, Settings, User, Shield } from 'lucide-react';
+import { LogOut,  Shield } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -44,26 +44,6 @@ export function DashboardHeader({ userEmail, userRole, onLogout }: DashboardHead
 
         {/* Actions */}
         <div className="flex items-center gap-3">
-          {/* Notifications */}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="relative hover:bg-indigo-50 hover:text-indigo-600 transition-all"
-          >
-            <Bell className="h-5 w-5" />
-            <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-linear-to-r from-red-500 to-pink-500 text-[10px] font-bold text-white">
-              3
-            </span>
-          </Button>
-
-          {/* Settings */}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="hover:bg-indigo-50 hover:text-indigo-600 transition-all"
-          >
-            <Settings className="h-5 w-5" />
-          </Button>
 
           {/* User Menu */}
           <DropdownMenu>
@@ -88,14 +68,14 @@ export function DashboardHeader({ userEmail, userRole, onLogout }: DashboardHead
                 </div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem className="cursor-pointer">
+              {/* <DropdownMenuItem className="cursor-pointer">
                 <User className="mr-2 h-4 w-4" />
                 Profile
               </DropdownMenuItem>
               <DropdownMenuItem className="cursor-pointer">
                 <Settings className="mr-2 h-4 w-4" />
                 Settings
-              </DropdownMenuItem>
+              </DropdownMenuItem> */}
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 className="cursor-pointer text-red-600 focus:text-red-600 focus:bg-red-50"

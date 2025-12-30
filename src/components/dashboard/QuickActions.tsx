@@ -39,13 +39,6 @@ export function QuickActions({ role }: QuickActionsProps) {
       gradient: 'from-orange-500 to-red-500',
       href: '/dashboard/jobs',
     },
-    {
-      title: 'System Reports',
-      description: 'View analytics and system reports',
-      icon: FileText,
-      gradient: 'from-green-500 to-emerald-500',
-      href: '/dashboard/reports',
-    },
   ];
 
   const recruiterActions: QuickAction[] = [
@@ -88,7 +81,7 @@ export function QuickActions({ role }: QuickActionsProps) {
   return (
     <div className="space-y-4">
       <h3 className="text-lg font-semibold text-gray-900">Quick Actions</h3>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {actions.map((action) => (
           <button
             key={action.title}

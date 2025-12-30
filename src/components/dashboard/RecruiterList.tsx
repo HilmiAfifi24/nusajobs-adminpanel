@@ -71,6 +71,11 @@ export function RecruiterList() {
     fetchRecruiters(currentPage);
   };
 
+  // Calculate active recruiters count
+  const activeRecruitersCount = useMemo(() => {
+    return recruiters.filter(recruiter => recruiter.isActive).length;
+  }, [recruiters]);
+
   // Filter recruiters based on search query
   const filteredRecruiters = useMemo(() => {
     if (!searchQuery.trim()) return recruiters;
@@ -147,7 +152,7 @@ export function RecruiterList() {
               <div>
                 <p className="text-sm font-medium text-green-600">Active Now</p>
                 <h3 className="text-3xl font-bold text-green-900 mt-1">
-                  {meta?.totalItems || 0}
+                  {activeRecruitersCount}
                 </h3>
               </div>
               <div className="p-3 bg-green-500 rounded-xl shadow-lg">

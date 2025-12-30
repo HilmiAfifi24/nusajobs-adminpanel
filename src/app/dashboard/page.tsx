@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/src/presentation/context/AuthContext';
 import { DashboardHeader } from '@/src/components/dashboard/DashboardHeader';
@@ -8,10 +8,37 @@ import { StatCard } from '@/src/components/dashboard/StatCard';
 import { QuickActions } from '@/src/components/dashboard/QuickActions';
 import { ActivityTimeline } from '@/src/components/dashboard/ActivityTimeline';
 import { Building2, Users, Briefcase, FileText, CheckCircle, Clock } from 'lucide-react';
+import { getAdminStats, type AdminStats } from '@/src/lib/services/statsService';
 
 export default function DashboardPage() {
   const router = useRouter();
   const { user, isAuthenticated, isLoading, logout } = useAuth();
+  const [adminStatsData, setAdminStatsData] = useState<AdminStats | null>(null);
+  const [statsLoading, setStatsLoading] = useState(false);
+
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      router.push('/login');
+    }
+  }, [isAuthenticated, isLoading, router]);
+
+  useEffect(() => {
+    if (user?.role === 'admin') {
+      loadAdminStats();
+    }
+  }, [user]);
+
+  const loadAdminStats = async () => {
+    try {
+      setStatsLoading(true);
+      const data = await getAdminStats(user?.company_id);
+      setAdminStatsData(data);
+    } catch (error) {
+      console.error('Failed to load admin stats:', error);
+    } finally {
+      setStatsLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -43,7 +70,7 @@ export default function DashboardPage() {
   const adminStats = [
     {
       title: 'Total Companies',
-      value: '156',
+      value: statsLoading ? '...' : (adminStatsData?.totalCompanies.toString() || '0'),
       description: 'Registered companies',
       icon: Building2,
       gradient: 'from-blue-500 to-cyan-500',
@@ -52,7 +79,7 @@ export default function DashboardPage() {
     },
     {
       title: 'Active Recruiters',
-      value: '234',
+      value: statsLoading ? '...' : (adminStatsData?.activeRecruiters.toString() || '0'),
       description: 'Verified recruiters',
       icon: Users,
       gradient: 'from-purple-500 to-pink-500',
@@ -61,21 +88,12 @@ export default function DashboardPage() {
     },
     {
       title: 'Job Postings',
-      value: '1,247',
+      value: statsLoading ? '...' : (adminStatsData?.jobPostings.toString() || '0'),
       description: 'Active positions',
       icon: Briefcase,
       gradient: 'from-orange-500 to-red-500',
       iconBg: 'from-orange-500 to-red-500',
       trend: { value: '15%', isPositive: true },
-    },
-    {
-      title: 'Applications',
-      value: '8,432',
-      description: 'Total applications',
-      icon: FileText,
-      gradient: 'from-green-500 to-emerald-500',
-      iconBg: 'from-green-500 to-emerald-500',
-      trend: { value: '23%', isPositive: true },
     },
   ];
 
@@ -143,7 +161,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Stats Grid */}
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {stats.map((stat) => (
             <StatCard key={stat.title} {...stat} />
           ))}
