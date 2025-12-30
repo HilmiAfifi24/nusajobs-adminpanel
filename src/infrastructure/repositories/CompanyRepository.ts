@@ -32,6 +32,21 @@ export class CompanyRepository implements ICompanyRepository {
         return Promise.reject(error);
       }
     );
+
+    // Add response interceptor to handle 404 on /companies/me silently
+    this.axiosInstance.interceptors.response.use(
+      (response) => response,
+      (error) => {
+        // Suppress logging for expected 404 on /companies/me
+        if (error.config?.url?.includes('/companies/me') && error.response?.status === 404) {
+          // Return error silently without logging
+          return Promise.reject(error);
+        }
+        // For other errors, log normally
+        console.error('API Error:', error);
+        return Promise.reject(error);
+      }
+    );
   }
 
   async getMyCompany(): Promise<Company | null> {
@@ -40,11 +55,13 @@ export class CompanyRepository implements ICompanyRepository {
       console.log('GET /companies/me response:', response.data);
       return response.data;
     } catch (error: any) {
-      // If 404, admin doesn't have a company yet
+      // If 404, admin doesn't have a company yet - this is expected and not an error
       if (error.response?.status === 404) {
+        console.log('Admin does not have a company yet (404) - this is normal for new admins');
         return null;
       }
 
+      // Only log actual errors, not expected 404
       console.error('Error fetching admin company:', error);
       
       let errorMessage = 'Failed to fetch company';

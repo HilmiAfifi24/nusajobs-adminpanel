@@ -12,16 +12,12 @@ import {
   MapPin,
   Calendar,
   FileText,
-  Briefcase,
   Download,
   Loader2,
   CheckCircle2,
   XCircle,
   Clock,
-  AlertCircle,
-  Linkedin,
-  Github,
-  Globe
+  AlertCircle
 } from 'lucide-react';
 import { format } from 'date-fns';
 
@@ -90,7 +86,10 @@ export default function CandidateDetailPage({ params }: { params: Promise<{ id: 
       // Update local state
       setApplication({
         ...application,
-        status: newStatus,
+        job_application: {
+          ...application.job_application,
+          status: newStatus,
+        },
       });
     } catch (err: any) {
       alert(err.message || 'Failed to update status');
@@ -101,7 +100,7 @@ export default function CandidateDetailPage({ params }: { params: Promise<{ id: 
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
         <div className="bg-white rounded-2xl p-12 max-w-md w-full text-center shadow-xl">
           <Loader2 className="w-12 h-12 animate-spin text-indigo-600 mx-auto mb-4" />
           <p className="text-gray-600">Loading candidate details...</p>
@@ -112,7 +111,7 @@ export default function CandidateDetailPage({ params }: { params: Promise<{ id: 
 
   if (error || !application) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
         <div className="bg-white rounded-2xl p-8 max-w-md w-full text-center space-y-4 shadow-xl">
           <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto">
             <AlertCircle className="w-8 h-8 text-red-600" />
@@ -130,11 +129,11 @@ export default function CandidateDetailPage({ params }: { params: Promise<{ id: 
     );
   }
 
-  const currentStatusConfig = statusConfig[application.status as keyof typeof statusConfig];
+  const currentStatusConfig = statusConfig[application.job_application.status as keyof typeof statusConfig];
   const StatusIcon = currentStatusConfig.icon;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+    <div className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100">
       <div className="max-w-7xl mx-auto p-6 space-y-6">
         {/* Back Button */}
         <button
@@ -147,14 +146,22 @@ export default function CandidateDetailPage({ params }: { params: Promise<{ id: 
 
         <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
           {/* Header */}
-          <div className={`bg-gradient-to-r ${currentStatusConfig.bgGradient} p-8 text-white`}>
+          <div className={`bg-linear-to-r ${currentStatusConfig.bgGradient} p-8 text-white`}>
             <div className="flex items-center gap-4 mb-4">
-              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
-                <User className="w-8 h-8" />
-              </div>
+              {application.candidate?.image_url ? (
+                <img 
+                  src={application.candidate.image_url} 
+                  alt={application.candidate.full_name}
+                  className="w-16 h-16 rounded-xl object-cover border-4 border-white/30"
+                />
+              ) : (
+                <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
+                  <User className="w-8 h-8" />
+                </div>
+              )}
               <div>
-                <h1 className="text-3xl font-bold">{application.candidate_data.full_name}</h1>
-                <p className="text-white/80">{application.candidate_data.email}</p>
+                <h1 className="text-3xl font-bold">{application.candidate?.full_name || 'Candidate'}</h1>
+                <p className="text-white/80">{application.candidate?.location || 'Location not provided'}</p>
               </div>
             </div>
             <div className={`inline-flex items-center gap-2 px-4 py-2 bg-white rounded-lg ${currentStatusConfig.color}`}>
@@ -172,29 +179,29 @@ export default function CandidateDetailPage({ params }: { params: Promise<{ id: 
               </h2>
               <div className="bg-gray-50 rounded-xl p-6 space-y-4">
                 <div className="grid md:grid-cols-2 gap-4">
-                  {application.candidate_data.phone && (
+                  {application.candidate?.phone && (
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center">
                         <Phone className="w-5 h-5 text-indigo-600" />
                       </div>
                       <div>
                         <p className="text-xs text-gray-500">Phone</p>
-                        <p className="font-medium text-gray-900">{application.candidate_data.phone}</p>
+                        <p className="font-medium text-gray-900">{application.candidate.phone}</p>
                       </div>
                     </div>
                   )}
-                  {application.candidate_data.location && (
+                  {application.candidate?.location && (
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
                         <MapPin className="w-5 h-5 text-purple-600" />
                       </div>
                       <div>
                         <p className="text-xs text-gray-500">Location</p>
-                        <p className="font-medium text-gray-900">{application.candidate_data.location}</p>
+                        <p className="font-medium text-gray-900">{application.candidate.location}</p>
                       </div>
                     </div>
                   )}
-                  {application.candidate_data.date_of_birth && (
+                  {application.candidate?.birth_date && (
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 bg-pink-100 rounded-lg flex items-center justify-center">
                         <Calendar className="w-5 h-5 text-pink-600" />
@@ -204,160 +211,51 @@ export default function CandidateDetailPage({ params }: { params: Promise<{ id: 
                         <p className="font-medium text-gray-900">
                           {(() => {
                             try {
-                              const date = new Date(application.candidate_data.date_of_birth);
-                              return isNaN(date.getTime()) ? application.candidate_data.date_of_birth : format(date, 'MMMM dd, yyyy');
+                              const date = new Date(application.candidate.birth_date);
+                              return isNaN(date.getTime()) ? application.candidate.birth_date : format(date, 'MMMM dd, yyyy');
                             } catch {
-                              return application.candidate_data.date_of_birth;
+                              return application.candidate.birth_date;
                             }
                           })()}
                         </p>
                       </div>
                     </div>
                   )}
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                      <Calendar className="w-5 h-5 text-green-600" />
-                    </div>
-                    <div>
-                      <p className="text-xs text-gray-500">Member Since</p>
-                      <p className="font-medium text-gray-900">
-                        {(() => {
-                          try {
-                            const date = new Date(application.candidate_data.created_at);
-                            return isNaN(date.getTime()) ? 'N/A' : format(date, 'MMMM dd, yyyy');
-                          } catch {
-                            return 'N/A';
-                          }
-                        })()}
-                      </p>
-                    </div>
-                  </div>
                 </div>
+              </div>
+            </div>
 
-                {/* Social Links */}
-                {(application.candidate_data.linkedin_url || application.candidate_data.github_url || application.candidate_data.portfolio_url) && (
-                  <div className="pt-4 border-t border-gray-200">
-                    <p className="text-sm font-medium text-gray-700 mb-3">Social Links</p>
-                    <div className="flex flex-wrap gap-3">
-                      {application.candidate_data.linkedin_url && (
+            {/* CV Summary */}
+            {application.candidate_cv?.llm_summary && (
+              <div>
+                <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                  <FileText className="w-6 h-6 text-indigo-600" />
+                  CV Summary
+                </h2>
+                <div className="bg-linear-to-br from-blue-50 to-cyan-50 rounded-xl p-6">
+                  <div className="flex items-start gap-4">
+                    <div className="w-12 h-12 bg-linear-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center shrink-0">
+                      <FileText className="w-6 h-6 text-white" />
+                    </div>
+                    <div className="flex-1">
+                      <h3 className="font-semibold text-gray-900 mb-2">AI-Generated Summary</h3>
+                      <p className="text-gray-700 leading-relaxed whitespace-pre-line">{application.candidate_cv.llm_summary}</p>
+                      {application.candidate_cv.file_url && (
                         <a
-                          href={application.candidate_data.linkedin_url}
+                          href={application.candidate_cv.file_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center gap-2 px-4 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors"
+                          className="inline-flex items-center gap-2 mt-4 px-4 py-2 bg-linear-to-r from-blue-600 to-cyan-600 text-white rounded-lg hover:from-blue-700 hover:to-cyan-700 transition-all shadow-md hover:shadow-lg"
                         >
-                          <Linkedin className="w-4 h-4" />
-                          <span className="text-sm font-medium">LinkedIn</span>
-                        </a>
-                      )}
-                      {application.candidate_data.github_url && (
-                        <a
-                          href={application.candidate_data.github_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-2 px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-900 transition-colors"
-                        >
-                          <Github className="w-4 h-4" />
-                          <span className="text-sm font-medium">GitHub</span>
-                        </a>
-                      )}
-                      {application.candidate_data.portfolio_url && (
-                        <a
-                          href={application.candidate_data.portfolio_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-2 px-4 py-2 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 transition-colors"
-                        >
-                          <Globe className="w-4 h-4" />
-                          <span className="text-sm font-medium">Portfolio</span>
+                          <Download className="w-4 h-4" />
+                          <span className="font-medium">Download CV</span>
                         </a>
                       )}
                     </div>
                   </div>
-                )}
-
-                {/* Bio */}
-                {application.candidate_data.bio && (
-                  <div className="pt-4 border-t border-gray-200">
-                    <p className="text-sm font-medium text-gray-700 mb-2">Bio</p>
-                    <p className="text-gray-600 leading-relaxed">{application.candidate_data.bio}</p>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Job Information */}
-            <div>
-              <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-                <Briefcase className="w-6 h-6 text-indigo-600" />
-                Job Details
-              </h2>
-              <div className="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-xl p-6 space-y-3">
-                <h3 className="text-2xl font-bold text-gray-900">{application.job_data.title}</h3>
-                <div className="flex flex-wrap gap-3">
-                  <span className="px-3 py-1 bg-white rounded-lg text-sm font-medium text-indigo-600 border border-indigo-200">
-                    {application.job_data.job_type}
-                  </span>
-                  <span className="px-3 py-1 bg-white rounded-lg text-sm font-medium text-purple-600 border border-purple-200">
-                    {application.job_data.job_field}
-                  </span>
-                  <span className="px-3 py-1 bg-white rounded-lg text-sm font-medium text-gray-600 border border-gray-200 flex items-center gap-1">
-                    <MapPin className="w-3 h-3" />
-                    {application.job_data.location}
-                  </span>
-                </div>
-                <p className="text-gray-700 leading-relaxed pt-2">{application.job_data.description}</p>
-              </div>
-            </div>
-
-            {/* CV Information */}
-            <div>
-              <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-                <FileText className="w-6 h-6 text-indigo-600" />
-                Submitted CV
-              </h2>
-              <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl p-6">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center">
-                      <FileText className="w-7 h-7 text-white" />
-                    </div>
-                    <div>
-                      <p className="font-semibold text-gray-900 mb-1">{application.cv_data.original_filename}</p>
-                      <div className="flex items-center gap-4 text-sm text-gray-600">
-                        <span>{(application.cv_data.file_size / 1024 / 1024).toFixed(2)} MB</span>
-                        <span>•</span>
-                        <span>
-                          Uploaded {(() => {
-                            try {
-                              const date = new Date(application.cv_data.uploaded_at);
-                              return isNaN(date.getTime()) ? 'N/A' : format(date, 'MMM dd, yyyy');
-                            } catch {
-                              return 'N/A';
-                            }
-                          })()}
-                        </span>
-                        {application.cv_data.is_primary && (
-                          <>
-                            <span>•</span>
-                            <span className="text-indigo-600 font-medium">Primary CV</span>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  <a
-                    href={application.cv_data.file_path}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-lg hover:from-blue-700 hover:to-cyan-700 transition-all shadow-md hover:shadow-lg"
-                  >
-                    <Download className="w-4 h-4" />
-                    <span className="font-medium">Download</span>
-                  </a>
                 </div>
               </div>
-            </div>
+            )}
 
             {/* Application Timeline */}
             <div>
@@ -375,7 +273,7 @@ export default function CandidateDetailPage({ params }: { params: Promise<{ id: 
                     <p className="text-sm text-gray-600">
                       {(() => {
                         try {
-                          const date = new Date(application.applied_at);
+                          const date = new Date(application.job_application.applied_at);
                           return isNaN(date.getTime()) ? 'N/A' : format(date, 'EEEE, MMMM dd, yyyy - hh:mm a');
                         } catch {
                           return 'N/A';
@@ -393,7 +291,7 @@ export default function CandidateDetailPage({ params }: { params: Promise<{ id: 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {Object.entries(statusConfig).map(([status, config]) => {
                   const Icon = config.icon;
-                  const isCurrent = application.status === status;
+                  const isCurrent = application.job_application.status === status;
                   
                   return (
                     <button

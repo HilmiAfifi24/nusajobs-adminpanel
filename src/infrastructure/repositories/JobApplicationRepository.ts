@@ -3,7 +3,10 @@ import {
   JobApplication, 
   JobApplicationDetail, 
   AIScreeningResult,
-  UpdateApplicationStatusDTO 
+  UpdateApplicationStatusDTO,
+  JobData,
+  Candidate,
+  CandidateCV
 } from '../../core/domain/entities/JobApplication';
 import { IJobApplicationRepository } from '../../core/domain/repositories/IJobApplicationRepository';
 
@@ -24,21 +27,37 @@ export class JobApplicationRepository implements IJobApplicationRepository {
     limit: number = 10
   ): Promise<JobApplication[]> {
     try {
-      const response = await axios.get<JobApplication[]>(
+      const response = await axios.get<{ job: any; applications: JobApplication[] }>(
         `${PYTHON_API_URL}/job-applications/job/${jobId}`,
         {
           params: { skip, limit },
           headers: this.getAuthHeaders(),
         }
       );
-      return response.data;
+      
+      console.log('Get applications for job response:', response.data);
+      
+      // Extract applications from response structure {job, applications}
+      const applications = response.data.applications || [];
+      
+      // Return empty array if no applications
+      return applications;
     } catch (error: any) {
+      // Handle 404 as "no applications yet" instead of error
+      if (error.response?.status === 404) {
+        console.log('No applications found for this job yet - returning empty array');
+        return [];
+      }
+      
       if (error.response?.status === 403) {
         throw new Error('You do not have permission to view applications for this job.');
       }
-      if (error.response?.status === 404) {
-        throw new Error('Job not found.');
+      
+      // Handle CORS and network errors
+      if (error.code === 'ERR_NETWORK' || error.message?.includes('CORS')) {
+        throw new Error('Cannot connect to backend server. Please check if the Python backend is running on port 8000.');
       }
+      
       console.error('Error fetching applications for job:', error);
       throw new Error('Failed to fetch job applications. Please try again.');
     }
@@ -46,13 +65,25 @@ export class JobApplicationRepository implements IJobApplicationRepository {
 
   async getApplicationById(applicationId: string): Promise<JobApplicationDetail> {
     try {
-      const response = await axios.get<JobApplicationDetail>(
+      const response = await axios.get<{
+        job: JobData;
+        candidate: Candidate;
+        candidate_cv: CandidateCV;
+        job_application: JobApplication;
+      }>(
         `${PYTHON_API_URL}/job-applications/${applicationId}`,
         {
           headers: this.getAuthHeaders(),
         }
       );
-      return response.data;
+      
+      // Map Python API response to our interface
+      return {
+        job: response.data.job,
+        candidate: response.data.candidate,
+        candidate_cv: response.data.candidate_cv,
+        job_application: response.data.job_application,
+      };
     } catch (error: any) {
       if (error.response?.status === 404) {
         throw new Error('Application not found.');

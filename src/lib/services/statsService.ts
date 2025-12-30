@@ -7,6 +7,8 @@ export interface AdminStats {
   totalCompanies: number;
   activeRecruiters: number;
   jobPostings: number;
+  hasCompany: boolean;
+  errorMessage?: string;
 }
 
 export async function getAdminStats(userCompanyId?: string): Promise<AdminStats> {
@@ -15,56 +17,68 @@ export async function getAdminStats(userCompanyId?: string): Promise<AdminStats>
     throw new Error('No authentication token found');
   }
 
+  // If admin doesn't have company_id, return zero stats with message
+  if (!userCompanyId) {
+    return {
+      totalCompanies: 0,
+      activeRecruiters: 0,
+      jobPostings: 0,
+      hasCompany: false,
+      errorMessage: 'no_company',
+    };
+  }
+
   const headers = { Authorization: `Bearer ${token}` };
 
   try {
-    // Fetch companies with a large limit to get all
+    // Fetch companies
     const companiesResponse = await axios.get(`${PYTHON_API_URL}/companies/`, {
       params: { skip: 0, limit: 10000 },
       headers,
     });
 
-    // Fetch jobs with a large limit to get all
+    // Fetch jobs
     const jobsResponse = await axios.get(`${PYTHON_API_URL}/jobs/`, {
       params: { skip: 0, limit: 10000 },
       headers,
     });
 
-    // Fetch recruiters with a large limit to get all (using Node.js backend endpoint)
+    // Fetch recruiters
     const recruitersResponse = await axios.get(`${ADMIN_API_URL}/admin/recruiters`, {
       params: { page: 1, limit: 10000 },
       headers,
     });
 
-    // If user has company_id, filter data by that company
-    let companies = companiesResponse.data;
-    let jobs = jobsResponse.data;
-    let recruiters = recruitersResponse.data.data || []; // Extract data array from response
-
-    if (userCompanyId) {
-      // Filter companies to only the user's company
-      companies = companies.filter((company: any) => company.id === userCompanyId);
-      
-      // Filter jobs to only jobs from the user's company
-      jobs = jobs.filter((job: any) => job.company_id === userCompanyId);
-
-      // Filter recruiters to only recruiters from the user's company
-      recruiters = recruiters.filter((recruiter: any) => recruiter.companyId === userCompanyId);
-    }
+    // Filter data by user's company_id
+    const companies = companiesResponse.data.filter((company: any) => company.id === userCompanyId);
+    const jobs = jobsResponse.data.filter((job: any) => job.company_id === userCompanyId);
+    const recruiters = (recruitersResponse.data.data || []).filter((recruiter: any) => recruiter.companyId === userCompanyId);
 
     const totalCompanies = companies.length;
     const jobPostings = jobs.length;
-
-    // Count only active recruiters
     const activeRecruiters = recruiters.filter((recruiter: any) => recruiter.isActive === true).length;
 
     return {
       totalCompanies,
       activeRecruiters,
       jobPostings,
+      hasCompany: true,
     };
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching admin stats:', error);
+    
+    // If error related to company not found, return zero stats
+    if (error.response?.data?.message?.includes('company not found') || 
+        error.response?.data?.message?.includes('Admin company not found')) {
+      return {
+        totalCompanies: 0,
+        activeRecruiters: 0,
+        jobPostings: 0,
+        hasCompany: false,
+        errorMessage: 'no_company',
+      };
+    }
+    
     throw new Error('Failed to fetch dashboard statistics');
   }
 }

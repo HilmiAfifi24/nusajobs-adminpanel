@@ -240,50 +240,35 @@ export default function JobDetailsPage() {
                   )}
 
                   {/* Company Info */}
-                  <div className="bg-white border-2 border-purple-100 rounded-xl p-6 hover:shadow-lg transition-shadow">
-                    <div className="flex items-center gap-3 mb-2">
-                      <div className="p-2 bg-purple-100 rounded-lg">
-                        <Building2 className="h-5 w-5 text-purple-600" />
+                  {job.company && (
+                    <div className="bg-white border-2 border-purple-100 rounded-xl p-6 hover:shadow-lg transition-shadow md:col-span-2">
+                      <div className="flex items-start gap-4">
+                        {job.company.logo_url && (
+                          <img 
+                            src={job.company.logo_url} 
+                            alt={job.company.name}
+                            className="w-16 h-16 rounded-lg object-cover border-2 border-purple-200"
+                          />
+                        )}
+                        <div className="flex-1">
+                          <h4 className="text-sm font-semibold text-gray-600 mb-2">Company</h4>
+                          <p className="text-2xl font-bold text-gray-900 mb-1">
+                            {job.company.name}
+                          </p>
+                          <div className="flex flex-wrap gap-2 text-sm text-gray-600">
+                            <span className="flex items-center gap-1">
+                              <Building2 className="h-4 w-4" />
+                              {job.company.industry}
+                            </span>
+                            <span>•</span>
+                            <span>
+                              {job.company.location_city}, {job.company.location_country}
+                            </span>
+                          </div>
+                        </div>
                       </div>
-                      <h4 className="text-sm font-semibold text-gray-600">Company ID</h4>
                     </div>
-                    <p className="text-lg font-bold text-gray-900 ml-11 truncate">
-                      {job.company_id}
-                    </p>
-                  </div>
-
-                  {/* Recruiter Info */}
-                  <div className="bg-white border-2 border-green-100 rounded-xl p-6 hover:shadow-lg transition-shadow">
-                    <div className="flex items-center gap-3 mb-2">
-                      <div className="p-2 bg-green-100 rounded-lg">
-                        <Users className="h-5 w-5 text-green-600" />
-                      </div>
-                      <h4 className="text-sm font-semibold text-gray-600">Recruiter ID</h4>
-                    </div>
-                    <p className="text-lg font-bold text-gray-900 ml-11 truncate">
-                      {job.recruiter_id}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Job ID */}
-                <div className="bg-linear-to-r from-gray-50 to-slate-50 rounded-xl p-6 border border-gray-200">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h4 className="text-sm font-semibold text-gray-600 mb-1">Job ID</h4>
-                      <p className="text-lg font-mono text-gray-900">{job.id}</p>
-                    </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        navigator.clipboard.writeText(job.id);
-                        toast.success('Job ID copied to clipboard');
-                      }}
-                    >
-                      Copy ID
-                    </Button>
-                  </div>
+                  )}
                 </div>
               </div>
             </CardContent>

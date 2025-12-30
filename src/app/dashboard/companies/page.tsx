@@ -43,15 +43,20 @@ export default function CompaniesPage() {
     try {
       const result = await container.getMyCompanyUseCase.execute();
       console.log('Company data from backend:', result);
-      console.log('Logo URL:', result?.logo_url);
-      setCompany(result);
       
-      if (!result) {
-        console.log('Admin does not have a company yet');
+      if (result) {
+        console.log('Logo URL:', result?.logo_url);
+        setCompany(result);
+      } else {
+        console.log('Admin does not have a company yet - this is expected for new admins');
+        setCompany(null);
       }
     } catch (error: any) {
       console.error('Error fetching company:', error);
-      toast.error(error.message || 'Failed to fetch company');
+      // Only show error toast for actual errors, not for "no company" case
+      if (!error.message?.includes('404') && !error.message?.includes('not found')) {
+        toast.error(error.message || 'Failed to fetch company');
+      }
     } finally {
       setIsLoading(false);
     }

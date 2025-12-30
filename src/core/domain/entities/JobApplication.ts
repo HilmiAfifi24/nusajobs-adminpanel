@@ -7,30 +7,46 @@ export interface JobApplication {
   cv_id: string;
   status: ApplicationStatus;
   applied_at: string;
+  candidate?: {
+    user_id: string;
+    full_name: string;
+    phone: string;
+    birth_date: string;
+    gender: string;
+    location: string;
+    image_url: string;
+    created_at: string;
+    updated_at: string;
+  };
+  candidate_cv?: {
+    id: string;
+    candidate_id: string;
+    file_url: string;
+    ocr_text: string;
+    llm_summary: string;
+    created_at: string;
+  };
 }
 
 export interface Candidate {
   user_id: string;
   full_name: string;
-  email: string;
-  phone: string | null;
-  date_of_birth: string | null;
-  location: string | null;
-  linkedin_url: string | null;
-  github_url: string | null;
-  portfolio_url: string | null;
-  bio: string | null;
+  phone: string;
+  birth_date: string;
+  gender: string;
+  location: string;
+  image_url: string;
   created_at: string;
+  updated_at: string;
 }
 
 export interface CandidateCV {
   id: string;
   candidate_id: string;
-  file_path: string;
-  original_filename: string;
-  file_size: number;
-  uploaded_at: string;
-  is_primary: boolean;
+  file_url: string;
+  ocr_text: string;
+  llm_summary: string;
+  created_at: string;
 }
 
 export interface JobData {
@@ -47,10 +63,11 @@ export interface JobData {
   created_at: string;
 }
 
-export interface JobApplicationDetail extends JobApplication {
-  job_data: JobData;
-  candidate_data: Candidate;
-  cv_data: CandidateCV;
+export interface JobApplicationDetail {
+  job: JobData;
+  candidate: Candidate;
+  candidate_cv: CandidateCV;
+  job_application: JobApplication;
 }
 
 export interface AIScreeningCandidate {

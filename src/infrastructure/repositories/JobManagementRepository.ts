@@ -23,24 +23,31 @@ export class JobManagementRepository {
 
       const companies = companiesResponse.data;
       
-      // Then fetch jobs for each company
+      // Then fetch jobs for each company using the correct endpoint
       const allJobsPromises = companies.map(async (company) => {
         try {
-          const jobsResponse = await axios.get<Job[]>(`${PYTHON_API_URL}/jobs/`, {
+          const jobsResponse = await axios.get<{ company: any; jobs: Job[] }>(`${PYTHON_API_URL}/jobs/company`, {
             params: { company_id: company.id, skip: 0, limit: 1000 },
             headers: {
               'Authorization': `Bearer ${token}`,
             },
           });
           
-          // Add company name to each job
-          return jobsResponse.data.map(job => ({
+          console.log(`Fetched jobs for company ${company.name}:`, jobsResponse.data);
+          
+          // Extract jobs from response and add company name
+          const jobs = jobsResponse.data.jobs || [];
+          return jobs.map(job => ({
             ...job,
             company_name: company.name,
           }));
-        } catch (error) {
-          // If company has no jobs or error, return empty array
-          console.error(`Error fetching jobs for company ${company.name}:`, error);
+        } catch (error: any) {
+          // If company has no jobs (404) or error, return empty array
+          if (error.response?.status === 404) {
+            console.log(`No jobs found for company ${company.name}`);
+          } else {
+            console.error(`Error fetching jobs for company ${company.name}:`, error);
+          }
           return [];
         }
       });
@@ -89,13 +96,20 @@ export class JobManagementRepository {
         throw new Error('No authentication token found. Please login first.');
       }
 
-      const response = await axios.get<Job>(`${PYTHON_API_URL}/jobs/${id}`, {
+      const response = await axios.get<{ job: Job; company: any }>(`${PYTHON_API_URL}/jobs/${id}`, {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
       });
 
-      return response.data;
+      console.log('Get job by ID response:', response.data);
+      // Extract job from response (Python returns {job, company} structure)
+      const jobData = response.data.job || response.data;
+      // Add company_name if available
+      if (response.data.company) {
+        jobData.company_name = response.data.company.name;
+      }
+      return jobData;
     } catch (error: any) {
       console.error('Error fetching job:', error);
       throw new Error(error.response?.data?.detail || 'Failed to fetch job details');

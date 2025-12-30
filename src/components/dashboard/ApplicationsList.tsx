@@ -111,7 +111,7 @@ export function ApplicationsList({ jobId, jobTitle }: ApplicationsListProps) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl p-8 text-white">
+      <div className="bg-linear-to-r from-indigo-500 to-purple-600 rounded-2xl p-8 text-white">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-3xl font-bold mb-2">{jobTitle}</h2>
@@ -191,21 +191,41 @@ export function ApplicationsList({ jobId, jobTitle }: ApplicationsListProps) {
                   <div className="flex items-start justify-between">
                     <div className="flex-1 space-y-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center">
-                          <User className="w-6 h-6 text-white" />
+                        <div className="relative">
+                          {application.candidate?.image_url ? (
+                            <img 
+                              src={application.candidate.image_url} 
+                              alt={application.candidate.full_name || 'Candidate'}
+                              className="w-12 h-12 rounded-xl object-cover border-2 border-indigo-100"
+                            />
+                          ) : (
+                            <div className="w-12 h-12 bg-linear-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center">
+                              <User className="w-6 h-6 text-white" />
+                            </div>
+                          )}
                         </div>
                         <div>
-                          <p className="text-sm text-gray-500">Candidate ID</p>
-                          <p className="font-mono text-sm text-gray-900 truncate max-w-md">
-                            {application.candidate_id}
+                          <p className="text-sm text-gray-500">Candidate</p>
+                          <p className="font-semibold text-gray-900">
+                            {application.candidate?.full_name || `ID: ${application.candidate_id.slice(0, 8)}...`}
                           </p>
+                          {application.candidate?.location && (
+                            <p className="text-xs text-gray-500">{application.candidate.location}</p>
+                          )}
                         </div>
                       </div>
 
                       <div className="flex items-center gap-6 text-sm text-gray-600">
                         <div className="flex items-center gap-2">
                           <Calendar className="w-4 h-4" />
-                          <span>Applied {format(new Date(application.applied_at), 'MMM dd, yyyy')}</span>
+                          <span>Applied {(() => {
+                            try {
+                              const date = new Date(application.applied_at);
+                              return isNaN(date.getTime()) ? 'N/A' : format(date, 'MMM dd, yyyy');
+                            } catch {
+                              return 'N/A';
+                            }
+                          })()}</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <FileText className="w-4 h-4" />

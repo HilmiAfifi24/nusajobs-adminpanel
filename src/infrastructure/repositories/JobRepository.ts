@@ -36,17 +36,45 @@ export class JobRepository implements IJobRepository {
   async getJobsByCompany(companyId: string, skip: number = 0, limit: number = 10): Promise<Job[]> {
     const client = this.createPythonClient();
     try {
-      // Build params - only include company_id if provided
-      const params: Record<string, any> = { skip, limit };
+      // If company_id is provided, use /jobs/company endpoint
       if (companyId && companyId.trim() !== '') {
-        params.company_id = companyId;
+        console.log(`Fetching jobs from: ${this.baseUrl}/jobs/company?company_id=${companyId}`);
+        const response = await client.get<{ company: any; jobs: any[] }>('/jobs/company', {
+          params: { company_id: companyId, skip, limit }
+        });
+        
+        console.log('Jobs by company response:', response.data);
+        // Extract jobs from response
+        return response.data.jobs || [];
       }
       
-      console.log(`Fetching jobs from: ${this.baseUrl}/jobs/`, params);
-      const response = await client.get<Job[]>('/jobs/', { params });
-      return response.data;
+      // If no company_id, fetch all jobs
+      console.log(`Fetching all jobs from: ${this.baseUrl}/jobs/`);
+      const response = await client.get<any[]>('/jobs/', {
+        params: { skip, limit }
+      });
+      
+      console.log('All jobs response:', response.data);
+      // Check if response is array of jobs or array of objects with job property
+      if (response.data && response.data.length > 0) {
+        // If first item has 'job' property, extract it
+        if ('job' in response.data[0]) {
+          return response.data.map((item: any) => item.job);
+        }
+        // Otherwise return as is
+        return response.data;
+      }
+      
+      return [];
     } catch (error: any) {
       console.error('JobRepository.getJobsByCompany error:', error.response?.data || error.message);
+      
+      // Handle 404 as empty array (no jobs for this company)
+      if (error.response?.status === 404) {
+        console.log('No jobs found for this company (404) - returning empty array');
+        return [];
+      }
+      
       if (error.code === 'ECONNABORTED') {
         throw new Error('Request timeout - Python backend not responding');
       }
@@ -59,8 +87,14 @@ export class JobRepository implements IJobRepository {
   async getJobById(jobId: string): Promise<Job> {
     const client = this.createPythonClient();
     try {
-      const response = await client.get<Job>(`/jobs/${jobId}`);
-      return response.data;
+      const response = await client.get<{ job: Job; company: any }>(`/jobs/${jobId}`);
+      console.log('Get job by ID response:', response.data);
+      // Extract job and attach company data
+      const jobData = response.data.job || response.data;
+      if (response.data.company) {
+        jobData.company = response.data.company;
+      }
+      return jobData;
     } catch (error: any) {
       console.error('JobRepository.getJobById error:', error.response?.data || error.message);
       throw new Error(

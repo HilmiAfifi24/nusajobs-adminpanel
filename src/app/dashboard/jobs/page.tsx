@@ -1,17 +1,37 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { container } from '@/src/infrastructure/di/container';
-import { Job } from '@/src/core/domain/entities/Job';
-import { useAuth } from '@/src/presentation/context/AuthContext';
-import { getCompanyIdFromStorage } from '@/src/lib/userUtils';
-import { fetchRecruiterCompanyId, getUserIdFromToken } from '@/src/lib/companyService';
-import { Button } from '@/src/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/src/components/ui/card';
-import { Badge } from '@/src/components/ui/badge';
-import { Skeleton } from '@/src/components/ui/skeleton';
-import { PlusCircle, Briefcase, Calendar, Users, Trash2, Eye, AlertCircle, TrendingUp, Clock } from 'lucide-react';
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { container } from "@/src/infrastructure/di/container";
+import { Job } from "@/src/core/domain/entities/Job";
+import { useAuth } from "@/src/presentation/context/AuthContext";
+import { getCompanyIdFromStorage } from "@/src/lib/userUtils";
+import {
+  fetchRecruiterCompanyId,
+  getUserIdFromToken,
+} from "@/src/lib/companyService";
+import { Button } from "@/src/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/src/components/ui/card";
+import { Badge } from "@/src/components/ui/badge";
+import { Skeleton } from "@/src/components/ui/skeleton";
+import {
+  PlusCircle,
+  Briefcase,
+  Calendar,
+  Users,
+  Trash2,
+  Eye,
+  AlertCircle,
+  TrendingUp,
+  Clock,
+} from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,11 +42,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/src/components/ui/alert-dialog";
-import { toast } from 'sonner';
+import { toast } from "sonner";
 
 // Add animation styles
-if (typeof window !== 'undefined') {
-  const style = document.createElement('style');
+if (typeof window !== "undefined") {
+  const style = document.createElement("style");
   style.textContent = `
     @keyframes fadeInUp {
       from {
@@ -39,8 +59,8 @@ if (typeof window !== 'undefined') {
       }
     }
   `;
-  if (!document.head.querySelector('style[data-job-animations]')) {
-    style.setAttribute('data-job-animations', 'true');
+  if (!document.head.querySelector("style[data-job-animations]")) {
+    style.setAttribute("data-job-animations", "true");
     document.head.appendChild(style);
   }
 }
@@ -64,77 +84,83 @@ export default function JobsPage() {
 
     try {
       setIsLoading(true);
-      
+
       // Get company_id from localStorage
       let companyId = getCompanyIdFromStorage();
 
       // If not in localStorage, try to fetch from backend
       if (!companyId) {
-        console.log('Company ID not found in storage, fetching from backend...');
+        console.log(
+          "Company ID not found in storage, fetching from backend..."
+        );
         companyId = await fetchRecruiterCompanyId();
-        
+
         // If we got it, update localStorage
         if (companyId) {
-          const userStr = localStorage.getItem('user');
+          const userStr = localStorage.getItem("user");
           if (userStr) {
             const userData = JSON.parse(userStr);
             userData.company_id = companyId;
-            localStorage.setItem('user', JSON.stringify(userData));
-            console.log('Updated localStorage with company_id:', companyId);
+            localStorage.setItem("user", JSON.stringify(userData));
+            console.log("Updated localStorage with company_id:", companyId);
           }
         }
       }
 
       // If still no company_id, fetch all jobs and find the ones belonging to this recruiter
       if (!companyId) {
-        console.log('Trying to fetch jobs and filter by recruiter_id...');
+        console.log("Trying to fetch jobs and filter by recruiter_id...");
         const userId = getUserIdFromToken();
-        console.log('Current user ID from token:', userId);
-        
-        const allJobs = await container.getJobsUseCase.execute('', 0, 100);
-        
+        console.log("Current user ID from token:", userId);
+
+        const allJobs = await container.getJobsUseCase.execute("", 0, 100);
+
         if (allJobs.length > 0 && userId) {
           // Filter jobs by recruiter_id (which matches userId)
-          const myJobs = allJobs.filter(job => job.recruiter_id === userId);
-          console.log('Jobs belonging to this recruiter:', myJobs.length);
-          
+          const myJobs = allJobs.filter((job) => job.recruiter_id === userId);
+          console.log("Jobs belonging to this recruiter:", myJobs.length);
+
           if (myJobs.length > 0) {
             // Get company_id from first of my jobs
             companyId = myJobs[0].company_id;
-            console.log('Got company_id from my job:', companyId);
-            
+            console.log("Got company_id from my job:", companyId);
+
             // Save to localStorage
-            const userStr = localStorage.getItem('user');
+            const userStr = localStorage.getItem("user");
             if (userStr && companyId) {
               const userData = JSON.parse(userStr);
               userData.company_id = companyId;
-              localStorage.setItem('user', JSON.stringify(userData));
+              localStorage.setItem("user", JSON.stringify(userData));
             }
-            
+
             setJobs(myJobs);
             setIsLoading(false);
             return;
           }
         }
-        
+
         // No jobs exist yet for this recruiter - this is OK for new recruiters
-        console.log('No jobs found for this recruiter');
+        console.log("No jobs found for this recruiter");
         setJobs([]);
         setIsLoading(false);
         return;
       }
 
-      console.log('Fetching jobs for company_id:', companyId);
-      const fetchedJobs = await container.getJobsUseCase.execute(companyId, 0, 50);
-      console.log('Fetched jobs:', fetchedJobs);
+      console.log("Fetching jobs for company_id:", companyId);
+      const fetchedJobs = await container.getJobsUseCase.execute(
+        companyId || "",
+        0,
+        50
+      );
+      console.log("Fetched jobs:", fetchedJobs);
       setJobs(fetchedJobs);
-      
+
       if (fetchedJobs.length === 0) {
-        toast.info('No jobs found for your company');
+        console.log("No jobs found, this is OK for new recruiters");
       }
     } catch (error: any) {
-      console.error('Failed to load jobs:', error);
-      toast.error(error.message || 'Failed to load jobs');
+      console.error("Failed to load jobs:", error);
+      toast.error(error.message || "Failed to load jobs");
     } finally {
       setIsLoading(false);
     }
@@ -145,26 +171,26 @@ export default function JobsPage() {
 
     try {
       await container.deleteJobUseCase.execute(deleteJobId);
-      toast.success('Job deleted successfully');
-      setJobs(jobs.filter(job => job.id !== deleteJobId));
+      toast.success("Job deleted successfully");
+      setJobs(jobs.filter((job) => job.id !== deleteJobId));
       setDeleteJobId(null);
     } catch (error: any) {
-      console.error('Failed to delete job:', error);
-      toast.error(error.message || 'Failed to delete job');
+      console.error("Failed to delete job:", error);
+      toast.error(error.message || "Failed to delete job");
     }
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
+    return new Date(dateString).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
     });
   };
 
   const truncateText = (text: string, maxLength: number = 150) => {
     if (text.length <= maxLength) return text;
-    return text.substring(0, maxLength) + '...';
+    return text.substring(0, maxLength) + "...";
   };
 
   if (isLoading) {
@@ -228,9 +254,9 @@ export default function JobsPage() {
                 </p>
               </div>
             </div>
-            {user?.role === 'recruiter' && (
-              <Button 
-                onClick={() => router.push('/dashboard/jobs/new')}
+            {user?.role === "recruiter" && (
+              <Button
+                onClick={() => router.push("/dashboard/jobs/new")}
                 size="lg"
                 className="group relative overflow-hidden bg-linear-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 px-8 py-6 text-lg rounded-xl"
               >
@@ -252,7 +278,9 @@ export default function JobsPage() {
             <CardContent className="pt-8 pb-8 relative z-10">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-blue-100 text-sm font-semibold mb-2 uppercase tracking-wide">Total Jobs</p>
+                  <p className="text-blue-100 text-sm font-semibold mb-2 uppercase tracking-wide">
+                    Total Jobs
+                  </p>
                   <p className="text-5xl font-bold mb-1">{jobs.length}</p>
                   <p className="text-blue-100 text-sm flex items-center gap-1">
                     <TrendingUp className="h-4 w-4" />
@@ -272,8 +300,12 @@ export default function JobsPage() {
             <CardContent className="pt-8 pb-8 relative z-10">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-green-100 text-sm font-semibold mb-2 uppercase tracking-wide">Open Positions</p>
-                  <p className="text-5xl font-bold mb-1">{jobs.filter(j => j.status === 'open').length}</p>
+                  <p className="text-green-100 text-sm font-semibold mb-2 uppercase tracking-wide">
+                    Open Positions
+                  </p>
+                  <p className="text-5xl font-bold mb-1">
+                    {jobs.filter((j) => j.status === "open").length}
+                  </p>
                   <p className="text-green-100 text-sm flex items-center gap-1">
                     <Users className="h-4 w-4" />
                     Accepting applications
@@ -292,8 +324,12 @@ export default function JobsPage() {
             <CardContent className="pt-8 pb-8 relative z-10">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-gray-100 text-sm font-semibold mb-2 uppercase tracking-wide">Closed</p>
-                  <p className="text-5xl font-bold mb-1">{jobs.filter(j => j.status === 'closed').length}</p>
+                  <p className="text-gray-100 text-sm font-semibold mb-2 uppercase tracking-wide">
+                    Closed
+                  </p>
+                  <p className="text-5xl font-bold mb-1">
+                    {jobs.filter((j) => j.status === "closed").length}
+                  </p>
                   <p className="text-gray-100 text-sm flex items-center gap-1">
                     <Clock className="h-4 w-4" />
                     No longer active
@@ -322,10 +358,11 @@ export default function JobsPage() {
                   No jobs yet
                 </h3>
                 <p className="text-gray-600 text-lg mb-8 max-w-md">
-                  Get started by creating your first job posting and start attracting top talent
+                  Get started by creating your first job posting and start
+                  attracting top talent
                 </p>
-                <Button 
-                  onClick={() => router.push('/dashboard/jobs/new')}
+                <Button
+                  onClick={() => router.push("/dashboard/jobs/new")}
                   size="lg"
                   className="bg-linear-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-xl hover:shadow-2xl transition-all duration-300 px-8 py-6 text-lg"
                 >
@@ -338,19 +375,19 @@ export default function JobsPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {jobs.map((job, index) => (
-              <Card 
-                key={job.id} 
+              <Card
+                key={job.id}
                 className="group relative overflow-hidden border-none shadow-xl hover:shadow-2xl transition-all duration-500 bg-white/90 backdrop-blur-sm transform hover:-translate-y-2"
                 style={{
                   animationDelay: `${index * 100}ms`,
-                  animation: 'fadeInUp 0.6s ease-out forwards',
+                  animation: "fadeInUp 0.6s ease-out forwards",
                   opacity: 0,
                 }}
               >
                 {/* Gradient Border Effect */}
                 <div className="absolute inset-0 bg-linear-to-br from-blue-500 via-purple-500 to-pink-500 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-xl"></div>
                 <div className="absolute inset-0.5 bg-white rounded-xl"></div>
-                
+
                 <div className="relative z-10">
                   <CardHeader className="pb-4">
                     <div className="flex items-start justify-between mb-3">
@@ -359,19 +396,27 @@ export default function JobsPage() {
                           {job.title}
                         </CardTitle>
                         <div className="flex flex-wrap items-center gap-2">
-                          <Badge 
-                            variant={job.status === 'open' ? 'default' : 'secondary'}
+                          <Badge
+                            variant={
+                              job.status === "open" ? "default" : "secondary"
+                            }
                             className={`px-3 py-1 text-xs font-semibold ${
-                              job.status === 'open' 
-                                ? 'bg-linear-to-r from-green-500 to-emerald-600 text-white border-none' 
-                                : 'bg-linear-to-r from-gray-400 to-slate-500 text-white border-none'
+                              job.status === "open"
+                                ? "bg-linear-to-r from-green-500 to-emerald-600 text-white border-none"
+                                : "bg-linear-to-r from-gray-400 to-slate-500 text-white border-none"
                             }`}
                           >
-                            <span className={`h-2 w-2 rounded-full mr-2 ${job.status === 'open' ? 'bg-white' : 'bg-gray-200'} animate-pulse`}></span>
-                            {job.status === 'open' ? 'Open' : 'Closed'}
+                            <span
+                              className={`h-2 w-2 rounded-full mr-2 ${
+                                job.status === "open"
+                                  ? "bg-white"
+                                  : "bg-gray-200"
+                              } animate-pulse`}
+                            ></span>
+                            {job.status === "open" ? "Open" : "Closed"}
                           </Badge>
-                          <Badge 
-                            variant="outline" 
+                          <Badge
+                            variant="outline"
                             className="px-3 py-1 text-xs font-semibold border-2 border-purple-200 text-purple-700 bg-purple-50"
                           >
                             <Users className="h-3 w-3 mr-1" />
@@ -381,19 +426,23 @@ export default function JobsPage() {
                       </div>
                     </div>
                   </CardHeader>
-                  
+
                   <CardContent className="pb-4">
                     <CardDescription className="text-sm mb-4 line-clamp-3 text-gray-600 leading-relaxed">
-                      {truncateText(job.description.replace(/[#*`]/g, ''), 150)}
+                      {/* (job.description || '') memastikan ada string sebelum .replace() dipanggil */}
+                      {truncateText(
+                        (job.description || "").replace(/[#*`]/g, ""),
+                        150
+                      )}
                     </CardDescription>
-                    
+
                     <div className="space-y-2">
                       <div className="flex items-center text-xs text-gray-500 gap-2 bg-gray-50 rounded-lg p-2">
                         <Calendar className="h-4 w-4 text-blue-500" />
                         <span className="font-medium">Posted:</span>
                         <span>{formatDate(job.created_at)}</span>
                       </div>
-                      
+
                       {job.closed_at && (
                         <div className="flex items-center text-xs text-red-500 gap-2 bg-red-50 rounded-lg p-2">
                           <Clock className="h-4 w-4" />
@@ -403,19 +452,19 @@ export default function JobsPage() {
                       )}
                     </div>
                   </CardContent>
-                  
+
                   <CardFooter className="flex gap-2 pt-4 border-t border-gray-100">
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
+                    <Button
+                      variant="outline"
+                      size="sm"
                       className="flex-1 group/btn hover:bg-linear-to-r hover:from-blue-500 hover:to-purple-500 hover:text-white hover:border-transparent transition-all duration-300"
                       onClick={() => router.push(`/dashboard/jobs/${job.id}`)}
                     >
                       <Eye className="h-4 w-4 mr-2 group-hover/btn:scale-110 transition-transform" />
                       View Details
                     </Button>
-                    {user?.role === 'recruiter' && (
-                      <Button 
+                    {user?.role === "recruiter" && (
+                      <Button
                         variant="outline"
                         size="sm"
                         className="group/btn hover:bg-linear-to-r hover:from-red-500 hover:to-pink-500 hover:text-white hover:border-transparent transition-all duration-300"
@@ -432,18 +481,24 @@ export default function JobsPage() {
         )}
 
         {/* Delete Confirmation Dialog */}
-        <AlertDialog open={!!deleteJobId} onOpenChange={() => setDeleteJobId(null)}>
+        <AlertDialog
+          open={!!deleteJobId}
+          onOpenChange={() => setDeleteJobId(null)}
+        >
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>Are you sure?</AlertDialogTitle>
               <AlertDialogDescription>
-                This action cannot be undone. This will permanently delete the job posting
-                and all associated data.
+                This action cannot be undone. This will permanently delete the
+                job posting and all associated data.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={handleDeleteJob} className="bg-red-600 hover:bg-red-700">
+              <AlertDialogAction
+                onClick={handleDeleteJob}
+                className="bg-red-600 hover:bg-red-700"
+              >
                 Delete
               </AlertDialogAction>
             </AlertDialogFooter>
@@ -453,4 +508,3 @@ export default function JobsPage() {
     </div>
   );
 }
-

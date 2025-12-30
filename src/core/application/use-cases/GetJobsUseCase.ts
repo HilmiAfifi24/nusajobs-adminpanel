@@ -9,10 +9,7 @@ export class GetJobsUseCase {
   constructor(private jobRepository: IJobRepository) {}
 
   async execute(companyId: string, skip: number = 0, limit: number = 10): Promise<Job[]> {
-    if (!companyId) {
-      throw new Error('Company ID is required');
-    }
-
+    // Allow empty companyId - repository will handle it
     return await this.jobRepository.getJobsByCompany(companyId, skip, limit);
   }
 }

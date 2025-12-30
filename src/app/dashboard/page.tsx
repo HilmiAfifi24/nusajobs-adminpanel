@@ -6,7 +6,7 @@ import { useAuth } from '@/src/presentation/context/AuthContext';
 import { DashboardHeader } from '@/src/components/dashboard/DashboardHeader';
 import { StatCard } from '@/src/components/dashboard/StatCard';
 import { QuickActions } from '@/src/components/dashboard/QuickActions';
-import { ActivityTimeline } from '@/src/components/dashboard/ActivityTimeline';
+import { PlatformInsights } from '@/src/components/dashboard/PlatformInsights';
 import { Building2, Users, Briefcase, FileText, CheckCircle, Clock } from 'lucide-react';
 import { getAdminStats, type AdminStats } from '@/src/lib/services/statsService';
 
@@ -15,6 +15,7 @@ export default function DashboardPage() {
   const { user, isAuthenticated, isLoading, logout } = useAuth();
   const [adminStatsData, setAdminStatsData] = useState<AdminStats | null>(null);
   const [statsLoading, setStatsLoading] = useState(false);
+  const [showNoCompanyMessage, setShowNoCompanyMessage] = useState(false);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -31,8 +32,14 @@ export default function DashboardPage() {
   const loadAdminStats = async () => {
     try {
       setStatsLoading(true);
+      setShowNoCompanyMessage(false);
       const data = await getAdminStats(user?.company_id);
       setAdminStatsData(data);
+      
+      // Show message if admin doesn't have company
+      if (data.errorMessage === 'no_company') {
+        setShowNoCompanyMessage(true);
+      }
     } catch (error) {
       console.error('Failed to load admin stats:', error);
     } finally {
@@ -71,29 +78,29 @@ export default function DashboardPage() {
     {
       title: 'Total Companies',
       value: statsLoading ? '...' : (adminStatsData?.totalCompanies.toString() || '0'),
-      description: 'Registered companies',
+      description: showNoCompanyMessage ? 'No company assigned yet' : 'Registered companies',
       icon: Building2,
       gradient: 'from-blue-500 to-cyan-500',
       iconBg: 'from-blue-500 to-cyan-500',
-      trend: { value: '12%', isPositive: true },
+      trend: showNoCompanyMessage ? undefined : { value: '12%', isPositive: true },
     },
     {
       title: 'Active Recruiters',
       value: statsLoading ? '...' : (adminStatsData?.activeRecruiters.toString() || '0'),
-      description: 'Verified recruiters',
+      description: showNoCompanyMessage ? 'Setup company first' : 'Verified recruiters',
       icon: Users,
       gradient: 'from-purple-500 to-pink-500',
       iconBg: 'from-purple-500 to-pink-500',
-      trend: { value: '8%', isPositive: true },
+      trend: showNoCompanyMessage ? undefined : { value: '8%', isPositive: true },
     },
     {
       title: 'Job Postings',
       value: statsLoading ? '...' : (adminStatsData?.jobPostings.toString() || '0'),
-      description: 'Active positions',
+      description: showNoCompanyMessage ? 'Create company to start' : 'Active positions',
       icon: Briefcase,
       gradient: 'from-orange-500 to-red-500',
       iconBg: 'from-orange-500 to-red-500',
-      trend: { value: '15%', isPositive: true },
+      trend: showNoCompanyMessage ? undefined : { value: '15%', isPositive: true },
     },
   ];
 
@@ -167,13 +174,49 @@ export default function DashboardPage() {
           ))}
         </div>
 
+        {/* No Company Message */}
+        {showNoCompanyMessage && (
+          <div className="rounded-xl bg-linear-to-r from-blue-50 to-indigo-50 border-2 border-blue-200 p-6 shadow-md">
+            <div className="flex items-start gap-4">
+              <div className="shrink-0">
+                <div className="p-3 bg-blue-500 rounded-xl shadow-lg">
+                  <Building2 className="h-6 w-6 text-white" />
+                </div>
+              </div>
+              <div className="flex-1">
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                  Welcome to NusaJobs Admin Panel! 👋
+                </h3>
+                <p className="text-gray-700 mb-4">
+                  To get started, you need to create or be assigned to a company first. 
+                  Once you have a company, you all be able to manage recruiters, view job postings, and access all dashboard features.
+                </p>
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => router.push('/dashboard/companies')}
+                    className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors shadow-md"
+                  >
+                    Go to Companies
+                  </button>
+                  <button
+                    onClick={loadAdminStats}
+                    className="px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 rounded-lg font-medium transition-colors"
+                  >
+                    Refresh
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Quick Actions */}
         <QuickActions role={user.role} />
 
-        {/* Activity Timeline & Additional Info */}
+        {/* Platform Insights & Account Info */}
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2">
-            <ActivityTimeline />
+            <PlatformInsights />
           </div>
 
           {/* Account Info Card */}

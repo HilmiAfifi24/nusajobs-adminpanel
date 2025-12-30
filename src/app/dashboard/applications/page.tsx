@@ -67,7 +67,7 @@ export default function ViewApplicationsPage() {
 
   if (isLoading || !user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+      <div className="flex min-h-screen items-center justify-center bg-linear-to-br from-slate-50 via-blue-50 to-indigo-50">
         <div className="text-center space-y-4">
           <Loader2 className="w-16 h-16 animate-spin text-indigo-600 mx-auto" />
           <p className="text-gray-600 font-medium">Loading...</p>
@@ -77,7 +77,7 @@ export default function ViewApplicationsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+    <div className="min-h-screen bg-linear-to-br from-slate-50 via-blue-50 to-indigo-50">
       <DashboardHeader 
         userEmail={user.email} 
         userRole={user.role} 
@@ -99,7 +99,7 @@ export default function ViewApplicationsPage() {
             {/* Page Header */}
             <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8 mb-8">
               <div className="flex items-center gap-4 mb-4">
-                <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
+                <div className="w-14 h-14 bg-linear-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
                   <Briefcase className="w-7 h-7 text-white" />
                 </div>
                 <div>

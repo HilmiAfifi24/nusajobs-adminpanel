@@ -39,6 +39,20 @@ export interface Job {
   status: 'open' | 'closed';
   closed_at: string | null;
   created_at: string;
+  company?: {
+    id: string;
+    name: string;
+    description: string;
+    industry: string;
+    location_city: string;
+    location_province: string | null;
+    location_country: string;
+    website_url: string;
+    logo_url: string;
+    verification_status: string;
+    created_at: string;
+    updated_at: string;
+  };
 }
 
 export interface CreateJobDTO {
